@@ -1,0 +1,4 @@
+CREATE TABLE notas (
+    id SERIAL PRIMARY KEY,
+    texto TEXT NOT NULL
+);

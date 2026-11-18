@@ -29,7 +29,8 @@ contenido=$(docker run --rm dl50-15-ctx:1.0)
 for esperado in .env cache debug.log saludo.txt; do
   grep -qx -- "$esperado" <<<"$contenido" || fallo "Falta $esperado en /app sin .dockerignore"
 done
-docker run --rm dl50-15-ctx:1.0 cat /app/.env | grep -q 'CLAVE_API=' \
+clave=$(docker run --rm dl50-15-ctx:1.0 cat /app/.env)
+grep -q 'CLAVE_API=' <<<"$clave" \
   || fallo "El .env debería haberse colado en la imagen"
 
 # Con .dockerignore, el contexto es diminuto y la imagen no contiene lo excluido.

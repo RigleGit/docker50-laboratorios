@@ -1,0 +1,16 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ejecutar las pruebas en un contenedor
+        run: docker build --target test .
+      - name: Construir la imagen final
+        run: docker build -t saludo:ci .

@@ -1,0 +1,10 @@
+name: variables
+
+services:
+  web:
+    image: nginx:1.30.6-alpine
+    ports:
+      - "${PUERTO:-18340}:80"
+    environment:
+      SALUDO: ${SALUDO:?falta SALUDO}
+    command: ["sh", "-c", "echo \"$$SALUDO\" > /usr/share/nginx/html/index.html && exec nginx -g 'daemon off;'"]

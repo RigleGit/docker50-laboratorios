@@ -1,0 +1,38 @@
+name: tablon
+services:
+  web:
+    image: nginx:1.30.6-alpine
+    ports:
+      - "18470:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+
+  api:
+    build: ./api
+    environment:
+      DATABASE_URL: postgres://notas:secreto@db:5432/notas
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/api", "salud"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  db:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: notas
+      POSTGRES_PASSWORD: secreto
+      POSTGRES_DB: notas
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U notas -d notas"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  datos:

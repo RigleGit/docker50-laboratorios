@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Notas</title>
+</head>
+<body>
+  <h1>Notas</h1>
+  <form id="formulario">
+    <input id="texto" placeholder="Escribe una nota" required>
+    <button>Guardar</button>
+  </form>
+  <ul id="lista"></ul>
+  <p id="aviso"></p>
+  <script>
+    async function cargar() {
+      try {
+        const respuesta = await fetch("/api/notas");
+        const notas = await respuesta.json();
+        lista.innerHTML = "";
+        for (const nota of notas) {
+          const li = document.createElement("li");
+          li.textContent = nota.texto;
+          lista.append(li);
+        }
+        aviso.textContent = "";
+      } catch (error) {
+        aviso.textContent = "No hay API detrás de esta página.";
+      }
+    }
+    formulario.onsubmit = async (evento) => {
+      evento.preventDefault();
+      await fetch("/api/notas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ texto: texto.value }),
+      });
+      texto.value = "";
+      cargar();
+    };
+    cargar();
+  </script>
+</body>
+</html>

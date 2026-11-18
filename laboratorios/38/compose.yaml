@@ -1,0 +1,16 @@
+services:
+  db-secreto:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+
+  db-variable:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_PASSWORD: clave-de-ejemplo-no-usar
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

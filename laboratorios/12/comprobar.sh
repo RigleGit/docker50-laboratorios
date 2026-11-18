@@ -62,7 +62,8 @@ for _ in $(seq 1 30); do
   fi
   sleep 1
 done
-curl -fsS "http://localhost:$PUERTO" | grep -q "$NUEVO: 1234567 bytes son 1.2 MB" \
+respuesta=$(curl -fsS "http://localhost:$PUERTO")
+grep -q "$NUEVO: 1234567 bytes son 1.2 MB" <<<"$respuesta" \
   || { echo "Respuesta inesperada del contenedor" >&2; exit 1; }
 
 echo "OK lab 12"

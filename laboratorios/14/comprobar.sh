@@ -35,14 +35,16 @@ docker build -q --build-arg VERSION=2.0 -t dl50-14-app:2.0 . >/dev/null
   || fallo "-e VERSION=9.9 debería verse dentro del contenedor"
 
 # ENV aparece en la configuración de la imagen; ARG no.
-docker inspect -f '{{json .Config.Env}}' dl50-14-app:2.0 | grep -q 'SALUDO=Hola' \
+entorno=$(docker inspect -f '{{json .Config.Env}}' dl50-14-app:2.0)
+grep -q 'SALUDO=Hola' <<<"$entorno" \
   || fallo "SALUDO debería figurar en Config.Env"
-if docker inspect -f '{{json .Config.Env}}' dl50-14-app:2.0 | grep -q 'VERSION'; then
+if grep -q 'VERSION' <<<"$entorno"; then
   fallo "VERSION no debería figurar en Config.Env"
 fi
 
 # ARG se ve en el historial de la imagen.
-docker history --no-trunc --format '{{.CreatedBy}}' dl50-14-app:2.0 | grep -q 'VERSION=2.0' \
+historial=$(docker history --no-trunc --format '{{.CreatedBy}}' dl50-14-app:2.0)
+grep -q 'VERSION=2.0' <<<"$historial" \
   || fallo "VERSION=2.0 debería verse en docker history"
 
 echo "OK lab 14"

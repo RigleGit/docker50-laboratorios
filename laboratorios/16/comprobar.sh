@@ -28,10 +28,12 @@ grep -qx 'He podido escribir en /etc' <<<"$salida" || fallo "root debería poder
 [ "$(docker inspect -f '{{index .Config.Labels "dl50.lab"}}' "$IMAGEN")" = "16" ] \
   || fallo "La etiqueta dl50.lab debería valer 16"
 
-docker images --filter label=dl50.lab=16 --format '{{.Repository}}:{{.Tag}}' | grep -qx "$IMAGEN" \
+filtradas=$(docker images --filter label=dl50.lab=16 --format '{{.Repository}}:{{.Tag}}')
+grep -qx "$IMAGEN" <<<"$filtradas" \
   || fallo "El filtro por etiqueta debería encontrar la imagen"
 
-[ "$(docker run --rm "$IMAGEN" ls -l hola.sh | awk '{print $3}')" = "app" ] \
+listado=$(docker run --rm "$IMAGEN" ls -l hola.sh)
+[ "$(awk '{print $3}' <<<"$listado")" = "app" ] \
   || fallo "hola.sh debería pertenecer a app"
 
 echo "OK lab 16"

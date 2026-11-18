@@ -22,7 +22,8 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 
-curl -fsS "http://localhost:$PUERTO" | grep -q "<h1>Hola desde Docker</h1>" \
+pagina=$(curl -fsS "http://localhost:$PUERTO")
+grep -q "<h1>Hola desde Docker</h1>" <<<"$pagina" \
   || { echo "La página no contiene el título esperado" >&2; exit 1; }
 
 docker image inspect "$IMAGEN" >/dev/null \

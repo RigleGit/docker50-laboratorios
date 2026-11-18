@@ -1,0 +1,19 @@
+x-endurecido: &endurecido
+  image: busybox:1.38.0
+  command: ["sleep", "3600"]
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  read_only: true
+  tmpfs:
+    - /tmp
+
+services:
+  cerrado:
+    <<: *endurecido
+
+  con-ping:
+    <<: *endurecido
+    cap_add:
+      - NET_RAW
