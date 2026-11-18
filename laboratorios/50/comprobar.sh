@@ -17,6 +17,10 @@ limpiar
 # El libro llama tablon-api:1.0 a la imagen; aquí lleva el prefijo del laboratorio.
 extra=$(mktemp)
 printf 'services:\n  api:\n    image: dl50-50-api:1.0\n' > "$extra"
+# El libro publica el proxy en el 8080; aquí en el 18500, también por override.
+cfg=$(docker compose config)
+grep -q 'published: "8080"' <<<"$cfg" || fallo "compose.yaml debería publicar el 8080"
+printf '  proxy:\n    ports: !override\n      - "18500:8080"\n' >> "$extra"
 export COMPOSE_FILE="compose.yaml:$extra"
 
 docker compose config -q || fallo "docker compose config debería validar"

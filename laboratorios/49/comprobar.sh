@@ -5,9 +5,10 @@ cd "$(dirname "$0")"
 export COMPOSE_PROJECT_NAME=dl50-49
 fallo() { echo "FALLO lab 49: $*" >&2; exit 1; }
 
+extra=""
 limpiar() {
   docker compose down -v --rmi local --remove-orphans >/dev/null 2>&1 || true
-  rm -f copia.sql
+  rm -f copia.sql "$extra"
 }
 trap limpiar EXIT
 limpiar
@@ -15,6 +16,13 @@ limpiar
 filas() {
   docker compose exec -T db psql -U notas -d notas -Atc 'SELECT count(*) FROM notas'
 }
+
+# El libro publica en el 8080; aquí se publica en el 18490 con un override temporal, sin tocar compose.yaml.
+cfg=$(docker compose config)
+grep -q 'published: "8080"' <<<"$cfg" || fallo "compose.yaml debería publicar el 8080"
+extra=$(mktemp)
+printf 'services:\n  proxy:\n    ports: !override\n      - "18490:80"\n' > "$extra"
+export COMPOSE_FILE="compose.yaml:$extra"
 
 docker compose up -d --build --wait >/dev/null
 

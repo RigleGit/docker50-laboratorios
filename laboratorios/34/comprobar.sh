@@ -15,15 +15,16 @@ fallo() { echo "FALLO lab ${LAB}: $*" >&2; exit 1; }
 
 limpiar
 unset PUERTO SALUDO
+PUERTO_SCRIPT=18341
 
 config="$(docker compose -p "${PROYECTO}" config)"
 grep -q 'SALUDO: Hola desde .env' <<<"${config}" || fallo "config no usa SALUDO de .env"
-grep -q 'published: "18341"' <<<"${config}" || fallo "config no usa PUERTO de .env"
+grep -q 'published: "8081"' <<<"${config}" || fallo "config no usa PUERTO de .env"
 
 # El entorno del shell gana al .env.
-config="$(SALUDO=Buenas PUERTO=18342 docker compose -p "${PROYECTO}" config)"
+config="$(SALUDO=Buenas PUERTO=8082 docker compose -p "${PROYECTO}" config)"
 grep -q 'SALUDO: Buenas' <<<"${config}" || fallo "el shell debería ganar en SALUDO"
-grep -q 'published: "18342"' <<<"${config}" || fallo "el shell debería ganar en PUERTO"
+grep -q 'published: "8082"' <<<"${config}" || fallo "el shell debería ganar en PUERTO"
 
 # Sin .env: puerto por defecto y SALUDO obligatorio.
 mv .env .env.bak
@@ -32,13 +33,13 @@ if salida="$(docker compose -p "${PROYECTO}" config 2>&1)"; then
 fi
 grep -q 'falta SALUDO' <<<"${salida}" || fallo "mensaje personalizado ausente: ${salida}"
 config="$(SALUDO=Hola docker compose -p "${PROYECTO}" config)"
-grep -q 'published: "18340"' <<<"${config}" || fallo "el puerto por defecto debería ser 18340"
+grep -q 'published: "8080"' <<<"${config}" || fallo "el puerto por defecto debería ser 8080"
 mv .env.bak .env
 
 # Arranque real con .env.
-docker compose -p "${PROYECTO}" up -d >/dev/null 2>&1
+PUERTO="${PUERTO_SCRIPT}" docker compose -p "${PROYECTO}" up -d >/dev/null 2>&1
 for ((i = 0; i < 30; i++)); do
-  cuerpo="$(curl -fsS --max-time 2 http://127.0.0.1:18341/ 2>/dev/null || true)"
+  cuerpo="$(curl -fsS --max-time 2 http://127.0.0.1:${PUERTO_SCRIPT}/ 2>/dev/null || true)"
   [ -n "${cuerpo}" ] && break
   sleep 1
 done

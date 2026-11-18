@@ -2,7 +2,7 @@
 
 Repositorio local de código de **Aprende Docker paso a paso: 50 laboratorios prácticos**, de Rodrigo Iglesias (volumen 5 de «Programación práctica»).
 
-Estado real: en desarrollo. Los primeros laboratorios (`laboratorios/01` en adelante) se están escribiendo junto al manuscrito; el objetivo son cincuenta y no se anuncian como terminados. El manuscrito vive en [docker-libro](../docker-libro). No hay repositorio público ni remoto, y todavía no hay licencia (decisión pendiente del autor).
+Estado real: los cincuenta laboratorios existen y sus `comprobar.sh` pasan con `tools/verify.py` en Docker Desktop 29.9.3 (macOS, Apple silicon). No se han ejecutado en Linux ni en Windows. El manuscrito vive en [docker-libro](../docker-libro). No hay repositorio público ni remoto, y todavía no hay licencia (decisión pendiente del autor).
 
 ## Estructura
 

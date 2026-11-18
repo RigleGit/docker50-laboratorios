@@ -8,7 +8,7 @@ PUERTO=18370
 ORIGEN="$PWD"
 TMP="$(mktemp -d)"
 WPID=""
-dc() { docker compose -p "${PROYECTO}" "$@"; }
+dc() { docker compose -p "${PROYECTO}" -f compose.yaml -f "${TMP}/publica.yaml" "$@"; }
 
 limpiar() {
   if [ -n "${WPID}" ]; then
@@ -16,7 +16,7 @@ limpiar() {
     kill "${WPID}" >/dev/null 2>&1 || true
     wait "${WPID}" >/dev/null 2>&1 || true
   fi
-  (cd "${TMP}" && docker compose -p "${PROYECTO}" down -v --rmi local --remove-orphans >/dev/null 2>&1) || true
+  (cd "${TMP}" && docker compose -p "${PROYECTO}" -f compose.yaml down -v --rmi local --remove-orphans >/dev/null 2>&1) || true
   rm -rf "${TMP}"
 }
 trap limpiar EXIT
@@ -25,6 +25,7 @@ fallo() { echo "FALLO lab ${LAB}: $*" >&2; exit 1; }
 
 # watch modifica archivos: se trabaja en una copia temporal.
 cp "${ORIGEN}"/{app.py,mensaje.txt,requirements.txt,Dockerfile,compose.yaml} "${TMP}/"
+printf 'services:\n  web:\n    ports: !override\n      - "%s:8000"\n' "${PUERTO}" > "${TMP}/publica.yaml"
 cd "${TMP}"
 
 pedir() { curl -fsS --max-time 2 "http://127.0.0.1:${PUERTO}/" 2>/dev/null || true; }

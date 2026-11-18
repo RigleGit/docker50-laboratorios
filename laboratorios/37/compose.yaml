@@ -4,7 +4,7 @@ services:
   web:
     build: .
     ports:
-      - "18370:8000"
+      - "8080:8000"
     develop:
       watch:
         - action: sync

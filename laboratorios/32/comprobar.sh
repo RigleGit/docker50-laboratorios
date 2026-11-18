@@ -6,9 +6,12 @@ LAB="32"
 PROYECTO="dl50-${LAB}"
 export COMPOSE_PROJECT_NAME="${PROYECTO}"
 PUERTO=18320
+PUBLICA="$(mktemp)"
+dc() { docker compose -p "${PROYECTO}" -f compose.yaml -f "${PUBLICA}" "$@"; }
 
 limpiar() {
-  docker compose -p "${PROYECTO}" down -v --rmi local --remove-orphans >/dev/null 2>&1 || true
+  rm -f "${PUBLICA}"
+  dc down -v --rmi local --remove-orphans >/dev/null 2>&1 || true
 }
 trap limpiar EXIT
 
@@ -24,8 +27,9 @@ esperar_http() {
 }
 
 limpiar
+printf 'services:\n  web:\n    ports: !override\n      - "%s:5000"\n' "${PUERTO}" > "${PUBLICA}"
 
-docker compose -p "${PROYECTO}" up -d --build >/dev/null 2>&1
+dc up -d --build >/dev/null 2>&1
 
 # La primera petición puede llegar antes de que redis acepte conexiones;
 # espera a que el contador responda y reinícialo a cero.
@@ -33,19 +37,19 @@ for ((i = 0; i < 40; i++)); do
   curl -fsS -o /dev/null --max-time 2 "http://127.0.0.1:${PUERTO}/" 2>/dev/null && break
   sleep 1
 done
-docker compose -p "${PROYECTO}" exec -T redis redis-cli del visitas >/dev/null
+dc exec -T redis redis-cli del visitas >/dev/null
 
-[ "$(docker compose -p "${PROYECTO}" ps --status running --services | sort | tr '\n' ' ')" = "redis web " ] \
+[ "$(dc ps --status running --services | sort | tr '\n' ' ')" = "redis web " ] \
   || fallo "deberían estar en marcha redis y web"
 
 for n in 1 2 3; do
   [ "$(curl -fsS "http://127.0.0.1:${PUERTO}/")" = "Visitas: $n" ] || fallo "la petición $n debería devolver Visitas: $n"
 done
 
-registro="$(docker compose -p "${PROYECTO}" logs web 2>&1)"
+registro="$(dc logs web 2>&1)"
 grep -q 'GET / HTTP/1.1" 200' <<<"${registro}" || fallo "logs web sin las peticiones"
 
-docker compose -p "${PROYECTO}" down >/dev/null 2>&1
+dc down >/dev/null 2>&1
 [ -z "$(docker ps -aq --filter "label=com.docker.compose.project=${PROYECTO}")" ] || fallo "quedan contenedores"
 [ -z "$(docker network ls -q --filter "label=com.docker.compose.project=${PROYECTO}")" ] || fallo "queda la red"
 
