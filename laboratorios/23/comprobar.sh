@@ -11,7 +11,7 @@ limpiar() {
 trap limpiar EXIT
 limpiar
 
-A=alpine:3.24.4
+A=alpine:3
 docker volume create dl50-23-datos >/dev/null
 salida=$(docker volume ls --filter name=dl50-23-datos --format '{{.Name}}')
 [[ "$salida" == "dl50-23-datos" ]] || fallo "docker volume ls no lista el volumen"

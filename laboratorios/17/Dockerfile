@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine3.24 AS compilar
+FROM golang:1-alpine AS compilar
 WORKDIR /src
 COPY app/go.mod app/main.go ./
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /servidor .

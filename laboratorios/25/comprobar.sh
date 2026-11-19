@@ -10,8 +10,8 @@ limpiar() {
 trap limpiar EXIT
 limpiar
 
-A=alpine:3.24.4
-N=nginx:1.30.6-alpine
+A=alpine:3
+N=nginx:1-alpine
 PUERTO=18250
 
 salida=$(docker run --rm --read-only "$A" touch /x 2>&1 || true)

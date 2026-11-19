@@ -15,7 +15,7 @@ trap limpiar EXIT
 TMP=$(mktemp)
 BUCLE='i=0; while true; do i=$((i+1)); echo "Hola $NOMBRE, vuelta $i"; sleep 1; done'
 
-docker run -d --name dl50-05-reloj -e NOMBRE=Ana alpine:3.24.4 sh -c "$BUCLE" >/dev/null
+docker run -d --name dl50-05-reloj -e NOMBRE=Ana alpine:3 sh -c "$BUCLE" >/dev/null
 
 # esperar a que haya al menos tres líneas en el registro
 for _ in $(seq 1 30); do
@@ -41,7 +41,7 @@ SEGUIR=
 
 # inspect con --format
 [ "$(docker inspect --format '{{.State.Status}}' dl50-05-reloj)" = "running" ] || fallo "State.Status no es running"
-[ "$(docker inspect --format '{{.Config.Image}}' dl50-05-reloj)" = "alpine:3.24.4" ] || fallo "Config.Image inesperada"
+[ "$(docker inspect --format '{{.Config.Image}}' dl50-05-reloj)" = "alpine:3" ] || fallo "Config.Image inesperada"
 docker inspect --format '{{json .Config.Env}}' dl50-05-reloj | qgrep '"NOMBRE=Ana"' || fallo "falta NOMBRE=Ana en Config.Env"
 docker inspect --format '{{.Config.Cmd}}' dl50-05-reloj | qgrep '^\[sh -c i=0;' || fallo "Config.Cmd inesperado"
 docker inspect --format '{{.NetworkSettings.Networks.bridge.IPAddress}}' dl50-05-reloj | qgrep -E '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$' \
@@ -52,7 +52,7 @@ docker inspect dl50-05-reloj | qgrep '"Name": "/dl50-05-reloj"' || fallo "docker
 [ "$(docker exec dl50-05-reloj sh -c 'echo $NOMBRE')" = "Ana" ] || fallo "NOMBRE dentro del contenedor no es Ana"
 
 # -e no cambia un contenedor existente: otro contenedor, otro valor
-docker run -d --name dl50-05-reloj2 -e NOMBRE=Luis alpine:3.24.4 sh -c "$BUCLE" >/dev/null
+docker run -d --name dl50-05-reloj2 -e NOMBRE=Luis alpine:3 sh -c "$BUCLE" >/dev/null
 for _ in $(seq 1 15); do
   docker logs dl50-05-reloj2 2>&1 | qgrep 'Hola Luis' && break
   sleep 1

@@ -2,7 +2,7 @@ name: notas
 
 services:
   db:
-    image: postgres:17.12-alpine
+    image: postgres:17-alpine
     environment:
       POSTGRES_PASSWORD: secreto
     volumes:

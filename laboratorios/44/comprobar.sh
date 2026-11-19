@@ -25,7 +25,7 @@ digest() { docker buildx imagetools inspect "${REPO}:$1" --format '{{.Manifest.D
 DIGEST_VIEJO=""
 limpiar
 
-docker run -d --name "${PREFIJO}-registro" -p "${PUERTO}:5000" registry:3.1.2 >/dev/null
+docker run -d --name "${PREFIJO}-registro" -p "${PUERTO}:5000" registry:3 >/dev/null
 for ((i = 0; i < 30; i++)); do
   curl -fsS -o /dev/null --max-time 2 "http://${REGISTRO}/v2/" 2>/dev/null && break
   sleep 1

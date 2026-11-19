@@ -13,7 +13,7 @@ limpiar() {
 }
 trap limpiar EXIT
 
-docker run -d --name dl50-08-base alpine:3.24.4 sleep 300 >/dev/null
+docker run -d --name dl50-08-base alpine:3 sleep 300 >/dev/null
 docker exec dl50-08-base sh -c 'echo "hola desde un commit" > /saludo.txt'
 docker exec dl50-08-base sh -c 'mkdir /datos && echo 42 > /datos/respuesta.txt'
 

@@ -2,10 +2,10 @@ name: perfiles
 
 services:
   web:
-    image: nginx:1.30.6-alpine
+    image: nginx:1-alpine
     ports:
       - "8081:80"
   debug:
-    image: busybox:1.38.0
+    image: busybox:1
     profiles: ["debug"]
     command: ["sleep", "3600"]

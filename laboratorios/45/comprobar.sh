@@ -21,7 +21,7 @@ TRABAJO=$(mktemp -d)
 
 # ---- COMANDOS DEL LIBRO ----
 INICIO=$(date +%s)
-docker run -d --name "$CONTENEDOR" -p "${PUERTO}:80" nginx:1.30.6-alpine >/dev/null
+docker run -d --name "$CONTENEDOR" -p "${PUERTO}:80" nginx:1-alpine >/dev/null
 for ((i = 0; i < 30; i++)); do
   curl -fsS -o /dev/null --max-time 2 "http://localhost:${PUERTO}/" 2>/dev/null && break
   sleep 1
@@ -42,7 +42,7 @@ stats=$(docker stats --no-stream --format '{{.Name}} {{.CPUPerc}} {{.MemUsage}}'
 grep -q "^${CONTENEDOR} " <<<"$stats" || fallo "docker stats no muestra el contenedor: $stats"
 
 version=$(docker exec "$CONTENEDOR" nginx -v 2>&1)
-grep -q "nginx/1.30.6" <<<"$version" || fallo "nginx -v inesperado: $version"
+grep -q "nginx/1\." <<<"$version" || fallo "nginx -v inesperado: $version"
 
 docker cp "$CONTENEDOR:/etc/nginx/nginx.conf" "$TRABAJO/nginx.conf"
 grep -q "worker_processes" "$TRABAJO/nginx.conf" || fallo "nginx.conf no contiene worker_processes"

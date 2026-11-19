@@ -14,14 +14,14 @@ limpiar() {
 trap limpiar EXIT
 limpiar
 
-N=nginx:1.30.6-alpine
+N=nginx:1-alpine
 PUERTO=18240
 
 # Se trabaja sobre una copia en un directorio temporal para no tocar html/index.html,
 # siempre que Docker Desktop pueda montar esa ruta; si no, se usa la carpeta del lab.
 TRABAJO=$(mktemp -d)
 mkdir "$TRABAJO/html" && cp html/index.html "$TRABAJO/html/"
-if docker run --rm -v "$TRABAJO/html:/m:ro" alpine:3.24.4 cat /m/index.html >/dev/null 2>&1; then
+if docker run --rm -v "$TRABAJO/html:/m:ro" alpine:3 cat /m/index.html >/dev/null 2>&1; then
   cd "$TRABAJO"
 else
   echo "AVISO: $TRABAJO no se puede montar; se usa la carpeta del laboratorio" >&2

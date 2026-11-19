@@ -8,13 +8,13 @@ TRABAJO=$(mktemp -d)
 limpiar() {
   docker volume rm dl50-26-datos dl50-26-nuevo >/dev/null 2>&1 || true
   rm -rf "$TRABAJO" 2>/dev/null \
-    || docker run --rm -v "$TRABAJO:/t" alpine:3.24.4 sh -c 'rm -rf /t/* /t/.[!.]*' >/dev/null 2>&1 || true
+    || docker run --rm -v "$TRABAJO:/t" alpine:3 sh -c 'rm -rf /t/* /t/.[!.]*' >/dev/null 2>&1 || true
   rm -rf "$TRABAJO" 2>/dev/null || true
 }
 trap limpiar EXIT
 cd "$TRABAJO"
 
-A=alpine:3.24.4
+A=alpine:3
 docker volume create dl50-26-datos >/dev/null
 docker run --rm -v dl50-26-datos:/datos "$A" sh -c 'echo "primera nota" > /datos/nota.txt; mkdir /datos/dir; echo segunda > /datos/dir/otra.txt'
 docker run --rm -v dl50-26-datos:/datos:ro -v "$(pwd)":/copia "$A" tar czf /copia/datos.tar.gz -C /datos .

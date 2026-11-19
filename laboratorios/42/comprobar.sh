@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-IMG=alpine:3.24.4
+IMG=alpine:3
 CONTENEDORES=(dl50-42-ciego dl50-42-init dl50-42-trap dl50-42-falla dl50-42-bien)
 
 limpiar() {

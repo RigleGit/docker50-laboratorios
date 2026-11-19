@@ -1,9 +1,9 @@
-FROM golang:1.27.4-alpine3.24 AS compilar
+FROM golang:1-alpine AS compilar
 WORKDIR /src
 COPY app/go.mod app/main.go ./
 RUN CGO_ENABLED=0 go build -ldflags="-s -w" -o /hola .
 
-FROM debian:13.7-slim
+FROM debian:13-slim
 COPY --from=compilar /hola /hola
 USER 65532:65532
 ENTRYPOINT ["/hola"]

@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3
 ARG VERSION=1.0
 ENV SALUDO=Hola
 RUN echo "$VERSION" > /version.txt

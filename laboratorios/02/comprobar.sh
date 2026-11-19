@@ -8,14 +8,14 @@ qgrep() { grep "$@" >/dev/null; }
 limpiar() { docker rm -f dl50-02-mini >/dev/null 2>&1 || true; }
 trap limpiar EXIT
 
-# El libro usa `docker run -it --name mini alpine:3.24.4 sh`. Un script no tiene
+# El libro usa `docker run -it --name mini alpine:3 sh`. Un script no tiene
 # terminal, así que aquí se arranca el mismo contenedor con -dit: la shell sigue
 # siendo `sh` y el proceso 1, pero queda en segundo plano. Dentro del contenedor
 # se trabaja con `docker exec` sin -it.
-docker run -dit --name dl50-02-mini alpine:3.24.4 sh >/dev/null
+docker run -dit --name dl50-02-mini alpine:3 sh >/dev/null
 
 # docker ps lo lista en ejecución, con la imagen y el comando sh
-docker ps --filter name=dl50-02-mini --format '{{.Image}} {{.Command}} {{.Status}}' | qgrep '^alpine:3.24.4 "sh" Up' \
+docker ps --filter name=dl50-02-mini --format '{{.Image}} {{.Command}} {{.Status}}' | qgrep '^alpine:3 "sh" Up' \
   || fallo "docker ps no muestra el contenedor en ejecución"
 
 # dentro: el proceso 1 es sh, y solo se ven los procesos del contenedor
@@ -28,8 +28,8 @@ host=$(docker exec dl50-02-mini hostname)
 id=$(docker ps --filter name=dl50-02-mini --format '{{.ID}}')
 [ "$host" = "$id" ] || fallo "el hostname ($host) no coincide con el ID ($id)"
 
-# la imagen es Alpine 3.24.4
-docker exec dl50-02-mini cat /etc/os-release | qgrep '^VERSION_ID=3.24.4$' || fallo "la imagen no es Alpine 3.24.4"
+# la imagen es Alpine 3
+docker exec dl50-02-mini cat /etc/os-release | qgrep '^VERSION_ID=3\.' || fallo "la imagen no es Alpine 3"
 
 # un archivo creado con exec vive en el contenedor y se lee desde otro exec
 docker exec dl50-02-mini sh -c 'echo hola > /tmp/nota.txt'

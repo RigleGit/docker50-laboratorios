@@ -1,4 +1,4 @@
-FROM alpine:3.24.4
+FROM alpine:3
 LABEL dl50.lab="16" \
       org.opencontainers.image.title="Aplicación sin root"
 RUN addgroup -S app && adduser -S -G app app

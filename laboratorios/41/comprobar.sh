@@ -53,9 +53,9 @@ trivy image --quiet --scanners vuln --input /work/app.tar --severity CRITICAL --
 case "$codigo" in 0|1) ;; *) fallo "--exit-code 1 debería devolver 0 o 1 y devolvió $codigo" ;; esac
 
 tabla=$(trivy image --quiet --scanners vuln --input /work/app.tar 2>&1)
-grep -q 'alpine 3.24.4' <<<"$tabla" || fallo "la tabla debería nombrar alpine 3.24.4"
+grep -q 'alpine 3\.' <<<"$tabla" || fallo "la tabla debería nombrar alpine 3"
 
 # La caché quedó en el volumen.
-[ "$(docker run --rm -v "$CACHE":/c busybox:1.38.0 ls /c)" = "trivy" ] || fallo "la caché de Trivy debería estar en el volumen"
+[ "$(docker run --rm -v "$CACHE":/c busybox:1 ls /c)" = "trivy" ] || fallo "la caché de Trivy debería estar en el volumen"
 
 echo "OK lab 41"

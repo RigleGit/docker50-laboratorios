@@ -24,10 +24,10 @@ docker network create "$BACK" >/dev/null
 
 # Los alias hacen que los nombres cortos del libro (api, proxy) funcionen con el prefijo.
 docker run -d --name "${PREFIJO}-api" --network "$BACK" --network-alias api \
-  busybox:1.38.0 sh -c 'mkdir -p /www && echo "respuesta del api" > /www/index.html && httpd -f -p 80 -h /www' >/dev/null
+  busybox:1 sh -c 'mkdir -p /www && echo "respuesta del api" > /www/index.html && httpd -f -p 80 -h /www' >/dev/null
 
 docker run -d --name "${PREFIJO}-proxy" --network "$BACK" -p "${PUERTO}:80" \
-  -v "$PWD/default.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1.30.6-alpine >/dev/null
+  -v "$PWD/default.conf:/etc/nginx/conf.d/default.conf:ro" nginx:1-alpine >/dev/null
 docker network connect --alias proxy "$FRONT" "${PREFIJO}-proxy"
 
 # Desde el host, a través del proxy.
@@ -39,7 +39,7 @@ done
 [[ "$respuesta" == "respuesta del api" ]] || fallo "el proxy no devolvió la respuesta del api: '$respuesta'"
 
 # Cliente en front: ve al proxy, no al api.
-cliente=(docker run --rm --name "${PREFIJO}-cliente" --network "$FRONT" busybox:1.38.0)
+cliente=(docker run --rm --name "${PREFIJO}-cliente" --network "$FRONT" busybox:1)
 [[ "$("${cliente[@]}" wget -T 3 -q -O- http://proxy)" == "respuesta del api" ]] || fallo "el cliente no llega al api a través del proxy"
 if "${cliente[@]}" nslookup api >/dev/null 2>&1; then fallo "el cliente en front no debería resolver api"; fi
 if "${cliente[@]}" wget -T 3 -q -O- http://api >/dev/null 2>&1; then fallo "el cliente en front no debería llegar a api"; fi

@@ -1,5 +1,5 @@
 x-endurecido: &endurecido
-  image: busybox:1.38.0
+  image: busybox:1
   command: ["sleep", "3600"]
   cap_drop:
     - ALL

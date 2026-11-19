@@ -1,4 +1,4 @@
-FROM python:3.14.10-slim
+FROM python:3-slim
 WORKDIR /app
 COPY requirements.txt .
 RUN --mount=type=cache,target=/root/.cache/pip \

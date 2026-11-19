@@ -11,7 +11,7 @@ trap limpiar EXIT
 estado() { docker ps -a --filter "name=^$1\$" --format '{{.Status}}'; }
 
 # crear: el contenedor existe pero no se ha ejecutado
-docker create --name dl50-03-tarea alpine:3.24.4 sh -c 'echo hola desde el contenedor; exit 3' >/dev/null
+docker create --name dl50-03-tarea alpine:3 sh -c 'echo hola desde el contenedor; exit 3' >/dev/null
 [ "$(estado dl50-03-tarea)" = "Created" ] || fallo "tras create el estado debería ser Created"
 
 # arrancar con -a: muestra la salida y espera a que termine
@@ -24,7 +24,7 @@ docker rm dl50-03-tarea >/dev/null
 
 # un contenedor que sigue en marcha, parado con docker stop (sleep es el proceso 1
 # y no atiende SIGTERM, así que acaba con SIGKILL: código 137)
-docker run -d --name dl50-03-espera alpine:3.24.4 sleep 300 >/dev/null
+docker run -d --name dl50-03-espera alpine:3 sleep 300 >/dev/null
 estado dl50-03-espera | qgrep '^Up' || fallo "el contenedor debería estar Up"
 docker stop dl50-03-espera >/dev/null
 [ "$(docker inspect --format '{{.State.Status}} {{.State.ExitCode}}' dl50-03-espera)" = "exited 137" ] \
@@ -37,12 +37,12 @@ docker stop -t 1 dl50-03-espera >/dev/null
 docker rm dl50-03-espera >/dev/null
 
 # --rm: el contenedor se borra solo al terminar
-[ "$(docker run --rm --name dl50-03-efimero alpine:3.24.4 echo hola)" = "hola" ] || fallo "--rm: salida inesperada"
+[ "$(docker run --rm --name dl50-03-efimero alpine:3 echo hola)" = "hola" ] || fallo "--rm: salida inesperada"
 [ -z "$(estado dl50-03-efimero)" ] || fallo "--rm no ha borrado el contenedor"
 
 # docker run devuelve el código de salida del contenedor
 codigo=0
-docker run --rm alpine:3.24.4 sh -c 'exit 5' || codigo=$?
+docker run --rm alpine:3 sh -c 'exit 5' || codigo=$?
 [ "$codigo" = "5" ] || fallo "docker run debería devolver 5, devolvió $codigo"
 
 echo "OK lab 03"

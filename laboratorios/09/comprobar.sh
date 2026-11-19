@@ -15,7 +15,7 @@ limpiar() {
 }
 trap limpiar EXIT
 
-docker run -d --name dl50-09-base alpine:3.24.4 sleep 300 >/dev/null
+docker run -d --name dl50-09-base alpine:3 sleep 300 >/dev/null
 docker exec dl50-09-base sh -c 'echo "hola desde un commit" > /saludo.txt'
 docker commit --change 'CMD ["cat", "/saludo.txt"]' dl50-09-base dl50-09-saludo:1.0 >/dev/null
 

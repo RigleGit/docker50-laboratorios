@@ -18,7 +18,7 @@ trap limpiar EXIT
 salida=$(docker system df)
 grep -q '^Images' <<<"$salida" || fallo "docker system df no muestra Images"
 
-docker run -d --label dl50.lab=10 --name dl50-10-base alpine:3.24.4 sleep 300 >/dev/null
+docker run -d --label dl50.lab=10 --name dl50-10-base alpine:3 sleep 300 >/dev/null
 docker exec dl50-10-base sh -c 'head -c 20000000 /dev/zero > /relleno'
 docker commit --change 'LABEL dl50.lab=10' dl50-10-base dl50-10-relleno:1.0 >/dev/null
 docker exec dl50-10-base sh -c 'head -c 10000000 /dev/zero > /extra'
@@ -53,6 +53,6 @@ docker image prune -a -f --filter label=dl50.lab=10 >/dev/null
 if docker image inspect dl50-10-relleno:1.0 >/dev/null 2>&1; then
     fallo "image prune -a debería haber borrado relleno:1.0"
 fi
-docker image inspect alpine:3.24.4 >/dev/null || fallo "alpine no debería haberse borrado"
+docker image inspect alpine:3 >/dev/null || fallo "alpine no debería haberse borrado"
 
 echo "OK lab 10"

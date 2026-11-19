@@ -38,8 +38,8 @@ ip_lan() {
 limpiar
 
 # ---- COMANDOS DEL LIBRO ----
-docker run -d --name "${PREFIJO}-local" -p "127.0.0.1:${PUERTO_LOCAL}:80" nginx:1.30.6-alpine >/dev/null
-docker run -d --name "${PREFIJO}-todas" -p "${PUERTO_TODAS}:80" nginx:1.30.6-alpine >/dev/null
+docker run -d --name "${PREFIJO}-local" -p "127.0.0.1:${PUERTO_LOCAL}:80" nginx:1-alpine >/dev/null
+docker run -d --name "${PREFIJO}-todas" -p "${PUERTO_TODAS}:80" nginx:1-alpine >/dev/null
 
 local_puertos=$(docker port "${PREFIJO}-local")
 todas_puertos=$(docker port "${PREFIJO}-todas")

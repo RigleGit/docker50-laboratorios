@@ -1,3 +1,3 @@
-FROM alpine:3.24.4
+FROM alpine:3
 COPY . /app
 CMD ["ls", "-A", "/app"]

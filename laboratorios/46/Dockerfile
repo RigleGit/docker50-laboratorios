@@ -1,4 +1,4 @@
-FROM golang:1.27.4-alpine3.24 AS test
+FROM golang:1-alpine AS test
 WORKDIR /src
 COPY go.mod ./
 COPY main.go main_test.go ./

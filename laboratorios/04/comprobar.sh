@@ -13,7 +13,7 @@ qgrep() { grep "$@" >/dev/null; }
 limpiar() { docker rm -f dl50-04-web dl50-04-web2 >/dev/null 2>&1 || true; }
 trap limpiar EXIT
 
-docker run -d --name dl50-04-web -p "$PUERTO":80 nginx:1.30.6-alpine >/dev/null
+docker run -d --name dl50-04-web -p "$PUERTO":80 nginx:1-alpine >/dev/null
 
 # esperar a que nginx responda (máximo unos 30 s)
 listo=0
@@ -25,7 +25,7 @@ done
 
 curl -s "http://localhost:$PUERTO" | qgrep '<h1>Welcome to nginx!</h1>' || fallo "la página de bienvenida no coincide"
 curl -sI "http://localhost:$PUERTO" | sed -n 1p | qgrep '200 OK' || fallo "curl -I no devuelve 200"
-curl -sI "http://localhost:$PUERTO" | qgrep -i '^Server: nginx/1.30.6' || fallo "la cabecera Server no es nginx/1.30.6"
+curl -sI "http://localhost:$PUERTO" | qgrep -i '^Server: nginx/1\.' || fallo "la cabecera Server no es nginx/1.x"
 
 # docker port y docker ps enseñan la publicación
 docker port dl50-04-web | qgrep "^80/tcp -> 0.0.0.0:$PUERTO\$" || fallo "docker port no muestra el puerto $PUERTO"
@@ -38,7 +38,7 @@ fi
 
 # puerto ocupado: segundo contenedor con el mismo puerto falla con 125
 codigo=0
-error=$(docker run -d --name dl50-04-web2 -p "$PUERTO":80 nginx:1.30.6-alpine 2>&1 >/dev/null) || codigo=$?
+error=$(docker run -d --name dl50-04-web2 -p "$PUERTO":80 nginx:1-alpine 2>&1 >/dev/null) || codigo=$?
 [ "$codigo" = 125 ] || fallo "el segundo run debería terminar con 125, terminó con $codigo"
 echo "$error" | qgrep "port is already allocated" || fallo "mensaje inesperado: $error"
 # el contenedor fallido queda en estado Created
@@ -46,7 +46,7 @@ docker ps -a --filter name=dl50-04-web2 --format '{{.Status}}' | qgrep '^Created
 
 # solución: borrarlo y repetir con otro puerto
 docker rm dl50-04-web2 >/dev/null
-docker run -d --name dl50-04-web2 -p "$PUERTO2":80 nginx:1.30.6-alpine >/dev/null
+docker run -d --name dl50-04-web2 -p "$PUERTO2":80 nginx:1-alpine >/dev/null
 listo=0
 for _ in $(seq 1 30); do
   if curl -fs "http://localhost:$PUERTO2" >/dev/null 2>&1; then listo=1; break; fi

@@ -1,2 +1,2 @@
-FROM alpine:3.24.4
+FROM alpine:3
 CMD ["uname", "-m"]

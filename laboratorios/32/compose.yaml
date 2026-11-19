@@ -10,4 +10,4 @@ services:
     depends_on:
       - redis
   redis:
-    image: redis:8.8.4-alpine
+    image: redis:8-alpine

@@ -38,7 +38,7 @@ limpiar
 docker network create "${PREFIJO}-red" >/dev/null
 # El alias hace que la app encuentre a Redis con el nombre "redis", como en el libro.
 docker run -d --name "${PREFIJO}-redis" --network "${PREFIJO}-red" --network-alias redis \
-  redis:8.8.4-alpine >/dev/null
+  redis:8-alpine >/dev/null
 salida=$(docker build --label dl50.lab=28 -t "$IMAGEN" . 2>&1) || { echo "$salida" >&2; fallo "docker build"; }
 docker run -d --name "${PREFIJO}-web" --network "${PREFIJO}-red" -p "${PUERTO}:5000" "$IMAGEN" >/dev/null
 

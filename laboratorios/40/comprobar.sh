@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-IMG=python:3.14.10-slim
+IMG=python:3-slim
 CONTENEDORES=(dl50-40-oom dl50-40-cpu)
 
 limpiar() {
