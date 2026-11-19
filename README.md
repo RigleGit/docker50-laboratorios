@@ -1,8 +1,12 @@
-# Docker: 50 laboratorios prácticos
+# Aprende Docker paso a paso: 50 laboratorios prácticos
 
-Repositorio local de código de **Aprende Docker paso a paso: 50 laboratorios prácticos**, de Rodrigo Iglesias (volumen 5 de «Programación práctica»).
+En este repositorio tienes el código de los cincuenta laboratorios del libro *Aprende Docker paso a paso: 50 laboratorios prácticos*, de Rodrigo Iglesias, volumen 5 de la colección Programación práctica. Son los mismos archivos que imprime el libro, con las mismas rutas, más un script por laboratorio que comprueba que el resultado es el esperado.
 
-Estado real: los cincuenta laboratorios existen y sus `comprobar.sh` pasan con `tools/verify.py` en Docker Desktop 29.9.3 (macOS, Apple silicon). No se han ejecutado en Linux ni en Windows. El manuscrito vive en [docker-libro](../docker-libro). No hay repositorio público ni remoto, y todavía no hay licencia (decisión pendiente del autor).
+```sh
+git clone https://github.com/RigleGit/docker50-laboratorios.git
+cd docker50-laboratorios
+bash laboratorios/01/comprobar.sh
+```
 
 ## Estructura
 
@@ -32,4 +36,8 @@ Pruebas del propio verificador (no necesitan Docker):
 python3 -m unittest discover -s tools/tests
 ```
 
-`tools/plantilla-comprobar.sh` es la plantilla documentada para escribir un `comprobar.sh` nuevo. Las convenciones completas están en `../docker-libro/03_draft/convenciones.md`.
+`tools/plantilla-comprobar.sh` es la plantilla documentada para escribir un `comprobar.sh` nuevo.
+
+## Licencia
+
+El código de este repositorio usa la licencia MIT (ver `LICENSE`). Esa licencia no se aplica al texto del libro.

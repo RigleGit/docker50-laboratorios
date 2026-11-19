@@ -12,4 +12,4 @@ Contrato completo: `../docker-libro/03_draft/convenciones.md`. Si algo choca, ma
 - Compose v2 (`docker compose`), nunca `docker-compose`.
 - Los comandos de `comprobar.sh` deben coincidir con los del libro. Nunca inventes resultados ni laboratorios terminados.
 - Comprueba con `python3 tools/verify.py N` y `python3 -m unittest discover -s tools/tests`.
-- Solo commits locales. No crees remotos, hagas push ni publiques sin instrucción posterior del usuario.
+- Remoto público: `origin` (RigleGit/docker50-laboratorios). Commits con la identidad noreply de GitHub. Haz push solo con instrucción del usuario.
