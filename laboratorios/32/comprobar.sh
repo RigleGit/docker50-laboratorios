@@ -10,8 +10,9 @@ PUBLICA="$(mktemp)"
 dc() { docker compose -p "${PROYECTO}" -f compose.yaml -f "${PUBLICA}" "$@"; }
 
 limpiar() {
-  rm -f "${PUBLICA}"
+  # dc necesita el archivo temporal: se borra después de limpiar.
   dc down -v --rmi local --remove-orphans >/dev/null 2>&1 || true
+  rm -f "${PUBLICA}"
 }
 trap limpiar EXIT
 

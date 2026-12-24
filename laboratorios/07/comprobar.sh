@@ -26,7 +26,12 @@ n_nginx=$(sed -n 2p <<<"$cuentas")
 con_tamano=$(docker history --format '{{.Size}}' nginx:1-alpine | grep -vcx '0B' || true)
 [[ "$con_tamano" == "$n_nginx" ]] || fallo "filas con tamaño ($con_tamano) y capas ($n_nginx) no coinciden"
 
-capas_alpine=$(docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' alpine:3)
+# Cuando sale una Alpine nueva, alpine:3 avanza antes que nginx y durante un tiempo
+# no comparten capa. Se compara con la Alpine exacta sobre la que está hecha nginx.
+base=$(docker run --rm --entrypoint cat nginx:1-alpine /etc/alpine-release)
+[[ "$base" =~ ^3\.[0-9]+\.[0-9]+$ ]] || fallo "versión de Alpine inesperada en nginx: $base"
+docker pull "alpine:$base" >/dev/null
+capas_alpine=$(docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' "alpine:$base")
 capas_nginx=$(docker image inspect --format '{{range .RootFS.Layers}}{{println .}}{{end}}' nginx:1-alpine)
 capa_alpine=$(sed -n 1p <<<"$capas_alpine")
 [[ "$capa_alpine" == sha256:* ]] || fallo "capa con formato inesperado: $capa_alpine"
